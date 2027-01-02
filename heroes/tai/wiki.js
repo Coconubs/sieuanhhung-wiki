@@ -17,6 +17,23 @@
   var dang = document.querySelector("nav.muc .dang"); // màn hẹp: kéo thanh mục tới mục đang mở
   if (dang) dang.parentNode.scrollLeft = dang.offsetLeft - 60;
 
+  // Điện thoại: bốn mục hay dùng nằm ở đáy, nút Thêm mở các mục còn lại; bộ lọc gập lại để thấy danh sách ngay.
+  var day = document.querySelector("nav.muc");
+  if (day && day.firstElementChild) {
+    goi("a", day).forEach(function (a) { if (/(tuong|trang-bi|vat-pham|ai)\/index\.html$/.test(a.getAttribute("href"))) a.classList.add("chinh"); });
+    var them = document.createElement("button"); them.type = "button"; them.className = "them"; them.textContent = chu("Thêm", "More"); them.setAttribute("aria-expanded", "false");
+    them.onclick = function () { them.setAttribute("aria-expanded", day.classList.toggle("mo")); };
+    day.firstElementChild.appendChild(them); day.classList.add("day");
+    document.addEventListener("click", function (e) { if (!day.contains(e.target) && day.classList.contains("mo")) them.click(); });
+  }
+  goi(".loc").forEach(function (l) {
+    if (l.children.length < 4 || l.firstElementChild.tagName !== "LABEL") return;
+    var g = document.createElement("button"); g.type = "button"; g.className = "nut-gap"; g.textContent = chu("Bộ lọc", "Filters");
+    l.classList.add("gap", "dong"); g.setAttribute("aria-expanded", "false");
+    g.onclick = function () { g.setAttribute("aria-expanded", !l.classList.toggle("dong")); };
+    l.insertBefore(g, l.children[1]);
+  });
+
   // Tìm kiếm: chỉ nạp tim.js khi người dùng chạm vào ô tìm. Dùng thẻ script vì fetch() không đọc được file://.
   var o = document.getElementById("tim"), hop = document.getElementById("ket-qua"), chon = -1, dangNap = false;
   function timKiem(q) {
